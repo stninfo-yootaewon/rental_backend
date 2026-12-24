@@ -1,0 +1,26 @@
+package com.project.itam.config;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+// 에러마다 상태 코드와 화면에 보여줄 메시지를 모아둔다
+@Getter
+@RequiredArgsConstructor
+public enum CommonErrorCode implements ErrorCode {
+
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."),
+    LOGIN_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+    ADMIN_ONLY(HttpStatus.FORBIDDEN, "관리자만 사용할 수 있습니다."),
+    SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다."),
+
+    DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
+    DUPLICATE_EMP_NO(HttpStatus.CONFLICT, "이미 가입된 사번입니다."),
+    GROUP_NOT_FOUND(HttpStatus.BAD_REQUEST, "존재하지 않는 소속입니다."),
+    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."),
+    USER_NOT_ACTIVE(HttpStatus.UNAUTHORIZED, "가입 승인 대기 중이거나 사용이 중지된 계정입니다. 관리자에게 문의하세요."),
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+
+    private final HttpStatus status;
+    private final String message;
+}

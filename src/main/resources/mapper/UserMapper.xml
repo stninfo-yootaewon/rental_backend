@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.itam.user.UserMapper">
+
+    <select id="findByEmail" resultType="com.project.itam.user.User">
+        SELECT USER_ID, EMAIL, PASSWORD, EMP_NO, USER_NM, DEPT_NM, ROLE_CD, STATUS_CD, GROUP_ID, CREATE_DT
+        FROM TB_USER
+        WHERE EMAIL = #{email}
+        ORDER BY USER_ID DESC
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultType="com.project.itam.user.User">
+        SELECT USER_ID, EMAIL, PASSWORD, EMP_NO, USER_NM, DEPT_NM, ROLE_CD, STATUS_CD, GROUP_ID, CREATE_DT
+        FROM TB_USER
+        WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="findAll" resultType="com.project.itam.user.User">
+        SELECT USER_ID, EMAIL, PASSWORD, EMP_NO, USER_NM, DEPT_NM, ROLE_CD, STATUS_CD, GROUP_ID, REJECT_RSN,CREATE_DT
+        FROM TB_USER
+        ORDER BY USER_ID
+    </select>
+
+    <!-- 반려된 사용자는 중복으로 보지 않는다 (재가입 가능) -->
+    <select id="existsByEmail" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM TB_USER WHERE EMAIL = #{email} AND STATUS_CD != 'REJECTED')
+    </select>
+
+    <select id="existsByEmpNo" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM TB_USER WHERE EMP_NO = #{empNo} AND STATUS_CD != 'REJECTED')
+    </select>
+
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
+        INSERT INTO TB_USER (EMP_NO, EMAIL, PASSWORD, USER_NM, DEPT_NM, GROUP_ID)
+        VALUES (#{empNo}, #{email}, #{password}, #{userNm}, #{deptNm}, #{groupId})
+    </insert>
+
+    <update id="approveUser">
+        UPDATE TB_USER
+        SET ROLE_CD = #{roleCd}, STATUS_CD = 'ACTIVE', PROC_USER_ID = #{procUserId}, PROC_DT = NOW()
+        WHERE USER_ID = #{userId} AND STATUS_CD = 'PENDING'
+    </update>
+
+    <update id="rejectUser">
+        UPDATE TB_USER
+        SET REJECT_RSN = #{rejectRsn}, STATUS_CD = 'REJECTED', PROC_USER_ID = #{procUserId}, PROC_DT = NOW()
+        WHERE USER_ID = #{userId} AND STATUS_CD = 'PENDING'
+    </update>
+
+</mapper>
