@@ -23,12 +23,12 @@ public class AdminUserController {
     @PostMapping("/approve")
     public ApiResponse approveUser(@Valid @RequestBody UserApproveRequest userApproveRequest, @SessionAttribute("userId") Long procUserId){
         userService.approveUser(userApproveRequest, procUserId);
-        return ApiResponse.ok(null);
+        return ApiResponse.ok("사용자 승인 완료");
     }
 
     @PostMapping("/reject")
     public ApiResponse rejectUser(@Valid @RequestBody UserRejectRequest userRejectRequest, @SessionAttribute("userId") Long procUserId){
         userService.rejectUser(userRejectRequest, procUserId);
-        return ApiResponse.ok(null);
+        return ApiResponse.ok("사용자 반려 완료");
     }
 }

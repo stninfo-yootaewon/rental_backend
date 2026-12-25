@@ -3,7 +3,7 @@
 <mapper namespace="com.project.itam.user.UserMapper">
 
     <select id="findByEmail" resultType="com.project.itam.user.User">
-        SELECT USER_ID, EMAIL, PASSWORD, EMP_NO, USER_NM, DEPT_NM, ROLE_CD, STATUS_CD, GROUP_ID, CREATE_DT
+        SELECT USER_ID, EMAIL, PASSWORD, EMP_NO, USER_NM, DEPT_NM, ROLE_CD, STATUS_CD, GROUP_ID, CREATE_DT, REJECT_RSN
         FROM TB_USER
         WHERE EMAIL = #{email}
         ORDER BY USER_ID DESC

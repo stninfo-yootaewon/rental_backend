@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.itam.model.ModelMapper">
+
+    <select id="getModels" resultType="com.project.itam.model.Model">
+        SELECT M.MODEL_ID, M.MODEL_NM, M.CATEGORY_ID, C.CATEGORY_NM, M.CREATE_DT, M.CREATE_BY, M.UPDATE_DT, M.UPDATE_BY
+        FROM TB_MODEL M
+        JOIN TB_CATEGORY C ON C.CATEGORY_ID = M.CATEGORY_ID
+        <where>
+            <if test="categoryId != null">
+                AND M.CATEGORY_ID = #{categoryId}
+            </if>
+            <if test="modelNm != null and modelNm != ''">
+                AND M.MODEL_NM LIKE CONCAT('%', #{modelNm}, '%')
+            </if>
+        </where>
+        ORDER BY M.MODEL_ID DESC
+    </select>
+
+    <select id="getModel" resultType="com.project.itam.model.Model">
+        SELECT M.MODEL_ID, M.MODEL_NM, M.CATEGORY_ID, C.CATEGORY_NM, M.CREATE_DT, M.CREATE_BY, M.UPDATE_DT, M.UPDATE_BY
+        FROM TB_MODEL M
+        JOIN TB_CATEGORY C ON C.CATEGORY_ID = M.CATEGORY_ID
+        WHERE M.MODEL_ID = #{modelId}
+    </select>
+
+    <select id="getModelComponents" resultType="com.project.itam.model.ModelComponent">
+        SELECT MODEL_COMPONENTS_ID, MODEL_ID, MODEL_COMPONENTS_NM, MODEL_COMPONENTS_CNT
+        FROM TB_MODEL_COMPONENTS
+        WHERE MODEL_ID = #{modelId}
+        ORDER BY MODEL_COMPONENTS_ID
+    </select>
+
+    <insert id="createModel" useGeneratedKeys="true" keyProperty="modelId" keyColumn="model_id">
+        INSERT INTO TB_MODEL (MODEL_NM, CATEGORY_ID, CREATE_BY)
+        VALUES (#{modelNm},#{categoryId},#{createBy});
+    </insert>
+
+    <insert id="createModelComponent">
+        INSERT INTO TB_MODEL_COMPONENTS (MODEL_ID, MODEL_COMPONENTS_NM, MODEL_COMPONENTS_CNT)
+        VALUES (#{modelId}, #{modelComponentsNm}, #{modelComponentsCnt})
+    </insert>
+
+    <update id="updateModel">
+        UPDATE TB_MODEL
+        SET MODEL_NM = #{modelNm}, CATEGORY_ID = #{categoryId}, UPDATE_BY = #{updateBy}, UPDATE_DT = NOW()
+        WHERE MODEL_ID = #{modelId}
+    </update>
+
+    <delete id="deleteModel">
+        DELETE FROM TB_MODEL WHERE MODEL_ID = #{modelId}
+    </delete>
+
+    <delete id="deleteModelComponents">
+        DELETE FROM TB_MODEL_COMPONENTS WHERE MODEL_ID = #{modelId}
+    </delete>
+
+</mapper>

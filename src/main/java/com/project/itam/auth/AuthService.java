@@ -63,6 +63,12 @@ public class AuthService {
             throw new BusinessException(CommonErrorCode.LOGIN_FAILED);
         }
 
+        // 반려된 사용자는 반려 사유를 같이 보여준다
+        if ("REJECTED".equals(user.getStatusCd())) {
+            String message = CommonErrorCode.USER_REJECT.getMessage() + " 사유: " + user.getRejectRsn();
+            throw new BusinessException(CommonErrorCode.USER_REJECT, message);
+        }
+
         // 관리자 승인 전이면 로그인 불가
         if (!"ACTIVE".equals(user.getStatusCd())) {
             throw new BusinessException(CommonErrorCode.USER_NOT_ACTIVE);
