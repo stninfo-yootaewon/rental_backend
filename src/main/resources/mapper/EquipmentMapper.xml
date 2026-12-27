@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.itam.equipment.EquipmentMapper">
+
+    <!-- https://ryuneng.tistory.com/42 -->
+    <select id="getEquipments" resultType="com.project.itam.equipment.dto.EquipmentResponse">
+        SELECT E.EQUIPMENT_ID, E.ASSET_NO, E.EQUIPMENT_NM, E.STATUS_CD, M.MODEL_NM, C.CATEGORY_NM
+        FROM TB_EQUIPMENT E
+        JOIN TB_MODEL M ON M.MODEL_ID = E.MODEL_ID
+        JOIN TB_CATEGORY C ON C.CATEGORY_ID = M.CATEGORY_ID
+        WHERE E.DEL_YN = 'N'
+        <if test="categoryId != null">
+            AND M.CATEGORY_ID = #{categoryId}
+        </if>
+        <if test="modelId != null">
+            AND E.MODEL_ID = #{modelId}
+        </if>
+        <if test="statusCd != null and statusCd != ''">
+            AND E.STATUS_CD = #{statusCd}
+        </if>
+        <if test="equipmentNm != null and equipmentNm != ''">
+            AND E.EQUIPMENT_NM LIKE CONCAT('%', #{equipmentNm}, '%')
+        </if>
+        ORDER BY
+        <if test="sort == 'name'">E.EQUIPMENT_NM,</if>
+        <if test="sort == 'assetNo'">E.ASSET_NO,</if>
+        E.EQUIPMENT_ID DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countEquipments" resultType="int">
+        SELECT COUNT(*)
+        FROM TB_EQUIPMENT E
+        JOIN TB_MODEL M ON M.MODEL_ID = E.MODEL_ID
+        WHERE E.DEL_YN = 'N'
+        <if test="categoryId != null">
+            AND M.CATEGORY_ID = #{categoryId}
+        </if>
+        <if test="modelId != null">
+            AND E.MODEL_ID = #{modelId}
+        </if>
+        <if test="statusCd != null and statusCd != ''">
+            AND E.STATUS_CD = #{statusCd}
+        </if>
+        <if test="equipmentNm != null and equipmentNm != ''">
+            AND E.EQUIPMENT_NM LIKE CONCAT('%', #{equipmentNm}, '%')
+        </if>
+    </select>
+
+    <select id="getEquipment" resultType="com.project.itam.equipment.dto.EquipmentResponse">
+        SELECT E.EQUIPMENT_ID, E.ASSET_NO, E.EQUIPMENT_NM, E.STATUS_CD, M.MODEL_NM, C.CATEGORY_NM
+        FROM TB_EQUIPMENT E
+        JOIN TB_MODEL M ON M.MODEL_ID = E.MODEL_ID
+        JOIN TB_CATEGORY C ON C.CATEGORY_ID = M.CATEGORY_ID
+        WHERE E.EQUIPMENT_ID = #{equipmentId}
+          AND E.DEL_YN = 'N'
+    </select>
+
+    <select id="getEquipmentComponents" resultType="com.project.itam.equipment.EquipmentComponent">
+        SELECT EQUIPMENT_COMPONENTS_ID, EQUIPMENT_COMPONENTS_NM, EQUIPMENT_COMPONENTS_CNT
+        FROM TB_EQUIPMENT_COMPONENTS
+        WHERE EQUIPMENT_ID = #{equipmentId}
+        ORDER BY EQUIPMENT_COMPONENTS_ID
+    </select>
+
+    <select id="getRecentRepairs" resultType="com.project.itam.equipment.RepairHistory">
+        SELECT REPAIR_HISTORY_ID, START_DT, END_DT, VENDOR_NM, REPAIR_COST
+        FROM TB_REPAIR_HISTORY
+        WHERE EQUIPMENT_ID = #{equipmentId}
+        ORDER BY START_DT DESC
+        LIMIT 3
+    </select>
+
+    <select id="countByAssetNo" resultType="int">
+        SELECT COUNT(*)
+        FROM TB_EQUIPMENT
+        WHERE ASSET_NO = #{assetNo}
+    </select>
+
+    <select id="countByModelId" resultType="int">
+        SELECT COUNT(*)
+        FROM TB_EQUIPMENT
+        WHERE MODEL_ID = #{modelId}
+    </select>
+
+    <insert id="createEquipment" useGeneratedKeys="true" keyProperty="equipmentId" keyColumn="equipment_id">
+        INSERT INTO TB_EQUIPMENT (ASSET_NO, EQUIPMENT_NM, MODEL_ID, CREATE_BY)
+        VALUES (#{assetNo}, #{equipmentNm}, #{modelId}, #{createBy})
+    </insert>
+
+    <!-- 모델의 구성품을 장비 구성품으로 복사 -->
+    <insert id="createEquipmentComponents">
+        INSERT INTO TB_EQUIPMENT_COMPONENTS (EQUIPMENT_ID, EQUIPMENT_COMPONENTS_NM, EQUIPMENT_COMPONENTS_CNT, CREATE_BY)
+        SELECT #{equipmentId}, MODEL_COMPONENTS_NM, MODEL_COMPONENTS_CNT, #{createBy}
+        FROM TB_MODEL_COMPONENTS
+        WHERE MODEL_ID = #{modelId}
+        ORDER BY MODEL_COMPONENTS_ID
+    </insert>
+
+    <update id="updateEquipment">
+        UPDATE TB_EQUIPMENT
+        SET EQUIPMENT_NM = #{equipmentNm},
+            UPDATE_BY = #{updateBy},
+            UPDATE_DT = NOW()
+        WHERE EQUIPMENT_ID = #{equipmentId}
+    </update>
+
+    <update id="deleteEquipment">
+        UPDATE TB_EQUIPMENT
+        SET DEL_YN = 'Y',
+            UPDATE_BY = #{updateBy},
+            UPDATE_DT = NOW()
+        WHERE EQUIPMENT_ID = #{equipmentId}
+    </update>
+
+</mapper>

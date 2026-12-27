@@ -2,6 +2,7 @@ package com.project.itam.model;
 
 import com.project.itam.config.BusinessException;
 import com.project.itam.config.CommonErrorCode;
+import com.project.itam.equipment.EquipmentMapper;
 import com.project.itam.model.dto.ModelComponentRequest;
 import com.project.itam.model.dto.ModelRequest;
 import com.project.itam.model.dto.ModelResponse;
@@ -17,6 +18,7 @@ import java.util.List;
 public class ModelService {
 
     private final ModelMapper modelMapper;
+    private final EquipmentMapper equipmentMapper;
 
     // 모델 목록 조회
     public List<ModelResponse> getModels(Long categoryId, String modelNm){
@@ -82,6 +84,9 @@ public class ModelService {
         Model model = modelMapper.getModel(modelId);
         if(model == null){
             throw new BusinessException(CommonErrorCode.MODEL_NOT_FOUND);
+        }
+        if(equipmentMapper.countByModelId(modelId) > 0){
+            throw new BusinessException(CommonErrorCode.MODEL_IN_USE);
         }
         modelMapper.deleteModelComponents(modelId);
         modelMapper.deleteModel(modelId);

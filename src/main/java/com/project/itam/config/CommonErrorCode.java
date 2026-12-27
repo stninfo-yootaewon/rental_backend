@@ -22,7 +22,11 @@ public enum CommonErrorCode implements ErrorCode {
     USER_REJECT(HttpStatus.UNAUTHORIZED, "가입 신청이 반려되었습니다. 관리자에게 문의하세요."),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
 
-    MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "모델을 찾을 수 없습니다.");
+    MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "모델을 찾을 수 없습니다."),
+    MODEL_IN_USE(HttpStatus.CONFLICT, "장비가 등록된 모델은 삭제할 수 없습니다."),
+    EQUIPMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "장비를 찾을 수 없습니다."),
+    DUPLICATE_ASSET_NO(HttpStatus.CONFLICT, "이미 사용 중인 자산번호입니다."),
+    EQUIPMENT_IN_USE(HttpStatus.CONFLICT, "대여 중이거나 수리 중인 장비는 폐기할 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
