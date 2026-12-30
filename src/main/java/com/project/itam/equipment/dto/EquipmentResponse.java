@@ -1,6 +1,7 @@
 package com.project.itam.equipment.dto;
 
 import com.project.itam.equipment.EquipmentComponent;
+import com.project.itam.equipment.RecentRental;
 import com.project.itam.equipment.RepairHistory;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +17,9 @@ public class EquipmentResponse {
     private String modelNm;
     private String categoryNm;
     private String statusCd;
+    private String renter;
 
     private List<EquipmentComponent> components;
+    private List<RecentRental> rentals;
     private List<RepairHistory> repairs;
 }

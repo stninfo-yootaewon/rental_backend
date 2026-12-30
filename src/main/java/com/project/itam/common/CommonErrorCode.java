@@ -1,4 +1,4 @@
-package com.project.itam.config;
+package com.project.itam.common;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,10 @@ public enum CommonErrorCode implements ErrorCode {
     MODEL_IN_USE(HttpStatus.CONFLICT, "장비가 등록된 모델은 삭제할 수 없습니다."),
     EQUIPMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "장비를 찾을 수 없습니다."),
     DUPLICATE_ASSET_NO(HttpStatus.CONFLICT, "이미 사용 중인 자산번호입니다."),
-    EQUIPMENT_IN_USE(HttpStatus.CONFLICT, "대여 중이거나 수리 중인 장비는 폐기할 수 없습니다.");
+    EQUIPMENT_IN_USE(HttpStatus.CONFLICT, "대여 중이거나 수리 중인 장비는 폐기할 수 없습니다."),
+    INVALID_RENTAL_PERIOD(HttpStatus.BAD_REQUEST, "대여 기간은 오늘부터 최대 14일까지 선택할 수 있습니다."),
+    RENTAL_ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리되었거나 취소된 신청입니다."),
+    RENTAL_UNAVAILABLE(HttpStatus.CONFLICT, "대여할 수 없는 장비가 있습니다. (대여 중, 수리 중, 기간 겹침)");
 
     private final HttpStatus status;
     private final String message;

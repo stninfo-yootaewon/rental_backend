@@ -1,4 +1,4 @@
-package com.project.itam.config;
+package com.project.itam.common;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

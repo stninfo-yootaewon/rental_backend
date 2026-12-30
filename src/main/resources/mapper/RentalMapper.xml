@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.itam.rental.RentalMapper">
+
+    <!-- 전체 대여 목록 -->
+    <select id="getRentals" resultType="com.project.itam.rental.Rental">
+        SELECT R.RENTAL_REQUEST_ID, R.START_DT, R.END_DT, R.STATUS_CD, R.REJECT_RSN, U.USER_NM, U.DEPT_NM
+        FROM TB_RENTAL_REQUEST R
+        JOIN TB_USER U ON U.USER_ID = R.USER_ID
+        ORDER BY R.RENTAL_REQUEST_ID DESC
+    </select>
+
+    <!-- 내 대여 목록 -->
+    <select id="getMyRentals" resultType="com.project.itam.rental.Rental">
+        SELECT RENTAL_REQUEST_ID, START_DT, END_DT, STATUS_CD, REJECT_RSN
+        FROM TB_RENTAL_REQUEST
+        WHERE USER_ID = #{userId}
+        ORDER BY RENTAL_REQUEST_ID DESC
+    </select>
+
+    <!-- 신청서에 담긴 장비 -->
+    <select id="getRentalEquipments" resultType="com.project.itam.equipment.dto.EquipmentResponse">
+        SELECT E.EQUIPMENT_ID, E.EQUIPMENT_NM
+        FROM TB_RENTAL_DETAILS D
+        JOIN TB_EQUIPMENT E ON E.EQUIPMENT_ID = D.EQUIPMENT_ID
+        WHERE D.RENTAL_REQUEST_ID = #{rentalRequestId}
+    </select>
+
+    <!-- 같은 장비에 기간이 겹치는 신청이 몇 건인지 -->
+    <select id="countOverlap" resultType="int">
+        SELECT COUNT(*)
+        FROM TB_RENTAL_DETAILS D
+        JOIN TB_RENTAL_REQUEST R ON R.RENTAL_REQUEST_ID = D.RENTAL_REQUEST_ID
+        WHERE D.EQUIPMENT_ID = #{equipmentId}
+          AND R.STATUS_CD IN ('REQUESTED', 'RENTED')
+          AND #{endDt} >= R.START_DT
+          AND R.END_DT >= #{startDt}
+    </select>
+
+    <insert id="createRental" useGeneratedKeys="true" keyProperty="rentalRequestId" keyColumn="rental_request_id">
+        INSERT INTO TB_RENTAL_REQUEST (USER_ID, START_DT, END_DT)
+        VALUES (#{userId}, #{startDt}, #{endDt})
+    </insert>
+
+    <insert id="createRentalDetail">
+        INSERT INTO TB_RENTAL_DETAILS (RENTAL_REQUEST_ID, EQUIPMENT_ID)
+        VALUES (#{rentalRequestId}, #{equipmentId})
+    </insert>
+
+    <!-- 신청 취소 -->
+    <update id="cancelRental">
+        UPDATE TB_RENTAL_REQUEST
+        SET STATUS_CD = 'CANCELED'
+        WHERE RENTAL_REQUEST_ID = #{rentalRequestId} AND USER_ID = #{userId} AND STATUS_CD = 'REQUESTED'
+    </update>
+
+    <!-- 대여 승인 -->
+    <update id="approveRental">
+        UPDATE TB_RENTAL_REQUEST
+        SET STATUS_CD = 'RENTED', PROC_USER_ID = #{procUserId}, PROC_DT = NOW()
+        WHERE RENTAL_REQUEST_ID = #{rentalRequestId} AND STATUS_CD = 'REQUESTED'
+    </update>
+
+    <!-- 대여 반려 -->
+    <update id="rejectRental">
+        UPDATE TB_RENTAL_REQUEST
+        SET STATUS_CD = 'REJECTED', REJECT_RSN = #{rejectRsn}, PROC_USER_ID = #{procUserId}, PROC_DT = NOW()
+        WHERE RENTAL_REQUEST_ID = #{rentalRequestId} AND STATUS_CD = 'REQUESTED'
+    </update>
+
+    <!-- 사용 가능한 장비일 때만 대여 중으로 바뀐다 -->
+    <update id="rentEquipment">
+        UPDATE TB_EQUIPMENT
+        SET STATUS_CD = 'RENTED'
+        WHERE EQUIPMENT_ID = #{equipmentId}
+          AND STATUS_CD = 'AVAILABLE'
+          AND DEL_YN = 'N'
+    </update>
+
+    <!-- 상태 변경 이력 저장 -->
+    <insert id="createStatusHistory">
+        INSERT INTO TB_RENTAL_STATUS_CHANGE_HISTORY (RENTAL_REQUEST_ID, BEFORE_STATUS_CD, AFTER_STATUS_CD, PROC_USER_ID)
+        VALUES (#{rentalRequestId}, #{beforeStatusCd}, #{afterStatusCd}, #{procUserId})
+    </insert>
+
+</mapper>

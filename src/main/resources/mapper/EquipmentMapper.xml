@@ -4,10 +4,18 @@
 
     <!-- https://ryuneng.tistory.com/42 -->
     <select id="getEquipments" resultType="com.project.itam.equipment.dto.EquipmentResponse">
-        SELECT E.EQUIPMENT_ID, E.ASSET_NO, E.EQUIPMENT_NM, E.STATUS_CD, M.MODEL_NM, C.CATEGORY_NM
+        SELECT E.EQUIPMENT_ID, E.ASSET_NO, E.EQUIPMENT_NM, E.STATUS_CD, M.MODEL_NM, C.CATEGORY_NM,
+               U.USER_NM || ' (' || U.DEPT_NM || ')' AS RENTER
         FROM TB_EQUIPMENT E
         JOIN TB_MODEL M ON M.MODEL_ID = E.MODEL_ID
         JOIN TB_CATEGORY C ON C.CATEGORY_ID = M.CATEGORY_ID
+        LEFT JOIN TB_RENTAL_DETAILS D
+               ON D.EQUIPMENT_ID = E.EQUIPMENT_ID
+              AND D.RENTAL_REQUEST_ID IN (SELECT RENTAL_REQUEST_ID
+                                          FROM TB_RENTAL_REQUEST
+                                          WHERE STATUS_CD = 'RENTED')
+        LEFT JOIN TB_RENTAL_REQUEST R ON R.RENTAL_REQUEST_ID = D.RENTAL_REQUEST_ID
+        LEFT JOIN TB_USER U ON U.USER_ID = R.USER_ID
         WHERE E.DEL_YN = 'N'
         <if test="categoryId != null">
             AND M.CATEGORY_ID = #{categoryId}
@@ -61,6 +69,17 @@
         FROM TB_EQUIPMENT_COMPONENTS
         WHERE EQUIPMENT_ID = #{equipmentId}
         ORDER BY EQUIPMENT_COMPONENTS_ID
+    </select>
+
+    <select id="getRecentRentals" resultType="com.project.itam.equipment.RecentRental">
+        SELECT D.RENTAL_DETAILS_ID, U.USER_NM, R.START_DT, D.RETURN_DT
+        FROM TB_RENTAL_DETAILS D
+        JOIN TB_RENTAL_REQUEST R ON R.RENTAL_REQUEST_ID = D.RENTAL_REQUEST_ID
+        JOIN TB_USER U ON U.USER_ID = R.USER_ID
+        WHERE D.EQUIPMENT_ID = #{equipmentId}
+          AND R.STATUS_CD IN ('RENTED', 'RETURNED')
+        ORDER BY R.START_DT DESC
+        LIMIT 5
     </select>
 
     <select id="getRecentRepairs" resultType="com.project.itam.equipment.RepairHistory">

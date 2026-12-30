@@ -1,6 +1,6 @@
 package com.project.itam.equipment;
 
-import com.project.itam.config.ApiResponse;
+import com.project.itam.common.ApiResponse;
 import com.project.itam.equipment.dto.EquipmentCreateRequest;
 import com.project.itam.equipment.dto.EquipmentUpdateRequest;
 import jakarta.validation.Valid;

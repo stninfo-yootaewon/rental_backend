@@ -1,6 +1,6 @@
 package com.project.itam.user;
 
-import com.project.itam.config.ApiResponse;
+import com.project.itam.common.ApiResponse;
 import com.project.itam.user.dto.UserApproveRequest;
 import com.project.itam.user.dto.UserRejectRequest;
 import jakarta.validation.Valid;

@@ -1,4 +1,4 @@
-package com.project.itam.config;
+package com.project.itam.common;
 
 import org.springframework.web.server.ResponseStatusException;
 

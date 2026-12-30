@@ -1,7 +1,7 @@
 package com.project.itam.equipment;
 
-import com.project.itam.config.BusinessException;
-import com.project.itam.config.CommonErrorCode;
+import com.project.itam.common.BusinessException;
+import com.project.itam.common.CommonErrorCode;
 import com.project.itam.equipment.dto.EquipmentCreateRequest;
 import com.project.itam.equipment.dto.EquipmentPageResponse;
 import com.project.itam.equipment.dto.EquipmentResponse;
@@ -34,6 +34,7 @@ public class EquipmentService {
     public EquipmentResponse getEquipment(Long equipmentId){
         EquipmentResponse equipment = findEquipment(equipmentId);
         equipment.setComponents(equipmentMapper.getEquipmentComponents(equipmentId));
+        equipment.setRentals(equipmentMapper.getRecentRentals(equipmentId));
         equipment.setRepairs(equipmentMapper.getRecentRepairs(equipmentId));
         return equipment;
     }

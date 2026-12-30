@@ -2,8 +2,8 @@ package com.project.itam.auth;
 
 import com.project.itam.auth.dto.LoginRequest;
 import com.project.itam.auth.dto.SignUpRequest;
-import com.project.itam.config.BusinessException;
-import com.project.itam.config.CommonErrorCode;
+import com.project.itam.common.BusinessException;
+import com.project.itam.common.CommonErrorCode;
 import com.project.itam.group.GroupMapper;
 import com.project.itam.group.dto.GroupResponse;
 import com.project.itam.user.User;

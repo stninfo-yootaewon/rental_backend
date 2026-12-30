@@ -1,7 +1,7 @@
 package com.project.itam.model;
 
-import com.project.itam.config.BusinessException;
-import com.project.itam.config.CommonErrorCode;
+import com.project.itam.common.BusinessException;
+import com.project.itam.common.CommonErrorCode;
 import com.project.itam.equipment.EquipmentMapper;
 import com.project.itam.model.dto.ModelComponentRequest;
 import com.project.itam.model.dto.ModelRequest;

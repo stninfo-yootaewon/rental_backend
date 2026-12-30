@@ -17,6 +17,8 @@ public interface EquipmentMapper {
 
     List<EquipmentComponent> getEquipmentComponents(@Param("equipmentId") Long equipmentId);
 
+    List<RecentRental> getRecentRentals(@Param("equipmentId") Long equipmentId);
+
     List<RepairHistory> getRecentRepairs(@Param("equipmentId") Long equipmentId);
 
     int countByAssetNo(@Param("assetNo") String assetNo);

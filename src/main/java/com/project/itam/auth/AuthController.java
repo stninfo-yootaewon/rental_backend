@@ -2,7 +2,7 @@ package com.project.itam.auth;
 
 import com.project.itam.auth.dto.LoginRequest;
 import com.project.itam.auth.dto.SignUpRequest;
-import com.project.itam.config.ApiResponse;
+import com.project.itam.common.ApiResponse;
 import com.project.itam.user.dto.UserResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;

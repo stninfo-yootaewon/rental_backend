@@ -1,6 +1,6 @@
 package com.project.itam.category;
 
-import com.project.itam.config.ApiResponse;
+import com.project.itam.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

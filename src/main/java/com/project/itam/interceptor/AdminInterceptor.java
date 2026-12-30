@@ -1,7 +1,7 @@
 package com.project.itam.interceptor;
 
-import com.project.itam.config.BusinessException;
-import com.project.itam.config.CommonErrorCode;
+import com.project.itam.common.BusinessException;
+import com.project.itam.common.CommonErrorCode;
 import com.project.itam.user.User;
 import com.project.itam.user.UserMapper;
 import jakarta.servlet.http.HttpServletRequest;

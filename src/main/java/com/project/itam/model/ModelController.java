@@ -1,6 +1,6 @@
 package com.project.itam.model;
 
-import com.project.itam.config.ApiResponse;
+import com.project.itam.common.ApiResponse;
 import com.project.itam.model.dto.ModelRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
